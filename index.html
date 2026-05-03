@@ -608,27 +608,111 @@ const KB = {
 
 function getKBResponse(text) {
   const t = text.toLowerCase();
-  if (t.includes('heart attack') || t.includes('heart attack') || t.includes('chest pain') || t.includes('cardiac')) return KB['heart attack'];
-  if (t.includes('stroke') || t.includes('face droop')) return KB['stroke'];
-  if (t.includes('chok')) return KB['choking'];
-  if (t.includes('bleed') || t.includes('blood') || t.includes('wound') || t.includes('cut')) return KB['bleeding'];
-  if (t.includes('seizure') || t.includes('convuls') || t.includes('epilep')) return KB['seizure'];
-  if (t.includes('burn')) return KB['burn'];
-  if (t.includes('fracture') || t.includes('broken bone') || t.includes('break')) return KB['fracture'];
-  if (t.includes('fever') || t.includes('temperature') || t.includes('hot')) return KB['fever'];
-  if (t.includes('faint') || t.includes('pass out') || t.includes('unconscious')) return KB['fainting'];
-  if (t.includes('snake') || t.includes('bite')) return KB['snake bite'];
-  if (t.includes('poison') || t.includes('overdose') || t.includes('swallow')) return KB['poisoning'];
-  if (t.includes('electric') || t.includes('shock')) return KB['electric shock'];
-  if (t.includes('nose') || t.includes('nosebleed')) return KB['nosebleed'];
-  if (t.includes('heat') || t.includes('sun') || t.includes('hot')) return KB['heat stroke'];
-  if (t.includes('allerg') || t.includes('anaphyl') || t.includes('epipen') || t.includes('hive')) return KB['allergic'];
-  if (t.includes('breath') || t.includes('asthma') || t.includes('inhaler')) return KB['breathing'];
-  if (t.includes('head') || t.includes('concuss')) return KB['head injury'];
-  if (t.includes('eye')) return KB['eye injury'];
-  if (t.includes('drown') || t.includes('water')) return KB['drowning'];
-  if (t.includes('diabet') || t.includes('sugar') || t.includes('insulin') || t.includes('glucose')) return KB['diabetic'];
-  if (t.includes('sprain') || t.includes('muscle') || t.includes('twist') || t.includes('ankle') || t.includes('knee')) return KB['sprain'];
+
+  // ── ACCIDENT / TRAUMA (broad match first) ──
+  if (t.includes('accident') || t.includes('crash') || t.includes('fell') || t.includes('fall') || t.includes('hit by') || t.includes('knocked') || t.includes('trauma') || t.includes('injured') || t.includes('injury') || t.includes('hurt')) {
+    return `**Accident / Trauma First Aid**
+
+**🚨 If there is severe bleeding, unconsciousness, difficulty breathing, or suspected spinal injury — CALL 112 / 911 IMMEDIATELY.**
+
+1. Make sure the scene is safe before approaching.
+2. Check if the person is conscious — call out to them and tap their shoulder.
+3. If unconscious and not breathing — begin CPR immediately and call 112/911.
+4. Do NOT move the person if you suspect a neck or spine injury.
+5. Control any bleeding — apply firm direct pressure with a clean cloth.
+6. Keep the person warm and calm — lay them down and elevate legs slightly unless there is a head/spine injury.
+7. Do not give food or water.
+8. Stay with them until emergency services arrive.
+
+**Check for these specific injuries and tap the button for detailed guidance:**
+- Severe Bleeding
+- Fractures / Broken Bones
+- Head Injury / Concussion
+- Burns
+- Fainting / Unconsciousness
+
+**⚠️ Warning:** Always call 112 / 911 after any serious accident — internal injuries may not be visible.
+
+Seek professional medical care immediately.`;
+  }
+
+  // ── HEART ──
+  if (t.includes('heart attack') || t.includes('chest pain') || t.includes('chest pressure') || t.includes('cardiac') || t.includes('heart pain') || t.includes('my heart')) return KB['heart attack'];
+
+  // ── STROKE ──
+  if (t.includes('stroke') || t.includes('face droop') || t.includes("can't speak") || t.includes('slurred') || t.includes('arm weak') || t.includes('sudden headache') || t.includes('face numb')) return KB['stroke'];
+
+  // ── CHOKING ──
+  if (t.includes('chok') || t.includes("can't breathe") || t.includes('something stuck') || t.includes('food stuck') || t.includes('stuck in throat') || t.includes('swallowed') && t.includes('stuck')) return KB['choking'];
+
+  // ── BLEEDING ──
+  if (t.includes('bleed') || t.includes('blood') || t.includes('cut') || t.includes('wound') || t.includes('gash') || t.includes('lacerat')) return KB['bleeding'];
+
+  // ── SEIZURE ──
+  if (t.includes('seizure') || t.includes('convuls') || t.includes('epilep') || t.includes('shaking uncontrol') || t.includes('fit')) return KB['seizure'];
+
+  // ── BURNS ──
+  if (t.includes('burn') || t.includes('scald') || t.includes('fire') || t.includes('hot water') || t.includes('boiling')) return KB['burn'];
+
+  // ── FRACTURE ──
+  if (t.includes('fracture') || t.includes('broken bone') || t.includes('broke my') || t.includes('broken my') || t.includes('snapped') || t.includes('crack') && (t.includes('bone') || t.includes('arm') || t.includes('leg') || t.includes('wrist'))) return KB['fracture'];
+
+  // ── FEVER ──
+  if (t.includes('fever') || t.includes('temperature') || t.includes('very hot') || t.includes('burning up') || t.includes('chills') || t.includes('38') || t.includes('39') || t.includes('40 degree')) return KB['fever'];
+
+  // ── FAINTING ──
+  if (t.includes('faint') || t.includes('pass out') || t.includes('passed out') || t.includes('unconscious') || t.includes('collapsed') || t.includes('fell down') || t.includes('not waking') || t.includes('blacked out')) return KB['fainting'];
+
+  // ── SNAKE BITE ──
+  if (t.includes('snake') || t.includes('bitten by') || t.includes('venom') || t.includes('reptile bite')) return KB['snake bite'];
+
+  // ── POISONING ──
+  if (t.includes('poison') || t.includes('overdose') || t.includes('swallowed') || t.includes('ate something') || t.includes('drank something') || t.includes('toxic') || t.includes('chemical') && t.includes('drink')) return KB['poisoning'];
+
+  // ── ELECTRIC SHOCK ──
+  if (t.includes('electric') || t.includes('electro') || t.includes('shock') && (t.includes('wire') || t.includes('plug') || t.includes('current') || t.includes('voltage'))) return KB['electric shock'];
+
+  // ── NOSEBLEED ──
+  if (t.includes('nose') && (t.includes('bleed') || t.includes('blood'))) return KB['nosebleed'];
+
+  // ── HEAT STROKE ──
+  if ((t.includes('heat') || t.includes('sun') || t.includes('hot')) && (t.includes('stroke') || t.includes('exhaustion') || t.includes('dizzy') || t.includes('faint') || t.includes('collapse'))) return KB['heat stroke'];
+
+  // ── ALLERGIC ──
+  if (t.includes('allerg') || t.includes('anaphyl') || t.includes('epipen') || t.includes('hive') || t.includes('swelling') && (t.includes('throat') || t.includes('lip') || t.includes('tongue')) || t.includes('rash') && t.includes('itch')) return KB['allergic'];
+
+  // ── BREATHING ──
+  if (t.includes('breath') || t.includes('asthma') || t.includes('inhaler') || t.includes('wheez') || t.includes("can't inhale") || t.includes('suffocating') || t.includes('gasping')) return KB['breathing'];
+
+  // ── HEAD INJURY ──
+  if ((t.includes('head') || t.includes('skull') || t.includes('concuss')) && (t.includes('injur') || t.includes('hit') || t.includes('bang') || t.includes('hurt') || t.includes('bleed') || t.includes('pain'))) return KB['head injury'];
+
+  // ── EYE ──
+  if (t.includes('eye') && (t.includes('injur') || t.includes('hurt') || t.includes('chemical') || t.includes('burn') || t.includes('stuck') || t.includes('foreign') || t.includes('bleed') || t.includes('pain'))) return KB['eye injury'];
+
+  // ── DROWNING ──
+  if (t.includes('drown') || t.includes('water') && (t.includes('breath') || t.includes('unconscious') || t.includes('rescue') || t.includes('submerged'))) return KB['drowning'];
+
+  // ── DIABETIC ──
+  if (t.includes('diabet') || t.includes('sugar') && (t.includes('low') || t.includes('high') || t.includes('blood')) || t.includes('insulin') || t.includes('glucose') || t.includes('hypoglycemi') || t.includes('hyperglycemi')) return KB['diabetic'];
+
+  // ── SPRAIN ──
+  if (t.includes('sprain') || t.includes('twisted') || t.includes('twist') && (t.includes('ankle') || t.includes('knee') || t.includes('wrist')) || t.includes('muscle') && (t.includes('pain') || t.includes('pull') || t.includes('strain'))) return KB['sprain'];
+
+  // ── GENERAL PAIN / HELP ──
+  if (t.includes('what should i do') || t.includes('help') || t.includes('emergency') || t.includes('what do i do') || t.includes('how to treat') || t.includes('first aid for') || t.includes('how do i help')) {
+    return `**MediAssist AI — Tell me more so I can help you better!**
+
+Could you describe the situation in a bit more detail? For example:
+- What part of the body is affected?
+- Is there bleeding, pain, or difficulty breathing?
+- Is the person conscious?
+
+Or tap one of the quick buttons below for immediate guidance on common emergencies.
+
+**⚠️ Warning:** For any life-threatening emergency, always call **112 / 911 first** — do not wait.`;
+  }
+
   return null;
 }
 
