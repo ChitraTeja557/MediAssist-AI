@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediAssist AI — First Aid Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07111f;--bg2:#0c1a2e;--card:#0f2040;--card2:#132548;
+  --border:rgba(74,144,217,.12);--border2:rgba(74,144,217,.25);
+  --text:#deeaf8;--text2:#7da4c4;--text3:#3a6080;
+  --blue:#4a90d9;--blue2:#2d6db5;--blue3:#1a4080;
+  --red:#e85555;--red2:rgba(232,85,85,.12);
+  --green:#3dba7e;--amber:#f0a832;--teal:#2dc4b5;
+  --glow:rgba(74,144,217,.15);
+}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ── API KEY SETUP MODAL ── */
+#apiModal{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:999;display:flex;align-items:center;justify-content:center;padding:1rem}
+#apiModal.hidden{display:none}
+.api-box{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:2.2rem;max-width:480px;width:100%;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.api-logo{display:flex;align-items:center;gap:10px;font-family:'Instrument Serif',serif;font-size:1.5rem;margin-bottom:1.5rem}
+.api-logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--blue),var(--teal));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.api-title{font-size:1.15rem;font-weight:600;margin-bottom:.5rem}
+.api-sub{font-size:.85rem;color:var(--text2);line-height:1.65;margin-bottom:1.4rem}
+.api-steps{background:var(--card);border-radius:12px;padding:1.1rem;margin-bottom:1.4rem;display:flex;flex-direction:column;gap:.65rem}
+.api-step{display:flex;gap:.7rem;align-items:flex-start}
+.api-step-n{min-width:22px;height:22px;border-radius:6px;background:rgba(74,144,217,.2);color:var(--blue);font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.api-step p{font-size:.82rem;color:var(--text2);line-height:1.55}
+.api-step a{color:var(--blue);text-decoration:none}
+.api-step a:hover{text-decoration:underline}
+.api-input-wrap{position:relative;margin-bottom:1rem}
+.api-input-wrap input{width:100%;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:.78rem 2.8rem .78rem 1rem;color:var(--text);font-family:inherit;font-size:.88rem;outline:none;transition:border .2s}
+.api-input-wrap input:focus{border-color:var(--blue)}
+.api-input-wrap input::placeholder{color:var(--text3)}
+.eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px;background:none;border:none;cursor:pointer}
+.api-save-btn{width:100%;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;padding:.9rem;border-radius:10px;font-size:.92rem;font-weight:600;transition:all .2s}
+.api-save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(74,144,217,.35)}
+.api-note{font-size:.75rem;color:var(--text3);text-align:center;margin-top:.8rem;line-height:1.6}
+.api-note a{color:var(--blue)}
+
+/* ── NAV ── */
+.nav{display:flex;justify-content:space-between;align-items:center;padding:1rem 2.5rem;border-bottom:1px solid var(--border);background:rgba(7,17,31,.92);backdrop-filter:blur(16px);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Instrument Serif',serif;font-size:1.3rem;color:var(--text)}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--blue),var(--teal));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:1.2rem}
+.nav-link{color:var(--text2);font-size:.86rem;background:none;border:none;transition:color .2s}
+.nav-link:hover{color:var(--text)}
+.nav-cta{background:var(--blue);color:#fff;padding:.56rem 1.3rem;border-radius:8px;font-size:.86rem;font-weight:500;transition:all .2s}
+.nav-cta:hover{background:var(--blue2);transform:translateY(-1px)}
+.key-btn{background:rgba(240,168,50,.12);border:1px solid rgba(240,168,50,.3);color:var(--amber);padding:.5rem 1rem;border-radius:8px;font-size:.8rem;font-weight:500;transition:all .2s}
+.key-btn:hover{background:rgba(240,168,50,.2)}
+
+/* ── LANDING ── */
+#landing{min-height:100vh;display:flex;flex-direction:column}
+.hero{flex:1;display:flex;align-items:center;justify-content:center;padding:5rem 2rem 4rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(74,144,217,.1),transparent 65%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(74,144,217,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(74,144,217,.04) 1px,transparent 1px);background-size:55px 55px;pointer-events:none}
+.hero-content{max-width:680px;text-align:center;position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(74,144,217,.08);border:1px solid rgba(74,144,217,.22);border-radius:24px;padding:.38rem 1rem;font-size:.76rem;color:var(--blue);margin-bottom:1.8rem;font-weight:500}
+.badge-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.5)}}
+.hero h1{font-family:'Instrument Serif',serif;font-size:clamp(2.6rem,5.5vw,3.9rem);font-weight:400;line-height:1.1;letter-spacing:-.01em;margin-bottom:1.3rem}
+.hero h1 em{font-style:italic;background:linear-gradient(120deg,var(--blue),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:1rem;color:var(--text2);line-height:1.85;max-width:500px;margin:0 auto 2.4rem}
+.hero-btns{display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap;margin-bottom:3.2rem}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;padding:.92rem 2rem;border-radius:12px;font-size:.92rem;font-weight:500;display:flex;align-items:center;gap:8px;transition:all .25s;border:none}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(74,144,217,.35)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2);padding:.92rem 2rem;border-radius:12px;font-size:.92rem;transition:all .25s}
+.btn-outline:hover{background:var(--card);border-color:var(--blue);color:var(--blue)}
+.hero-stats{display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap;padding-top:2.4rem;border-top:1px solid var(--border)}
+.stat-num{font-family:'Instrument Serif',serif;font-size:2.1rem;font-weight:400}
+.stat-lbl{font-size:.73rem;color:var(--text3);margin-top:2px;letter-spacing:.04em;text-transform:uppercase}
+.section{padding:5rem 2rem}.section-alt{background:var(--bg2)}
+.sec-title{text-align:center;font-family:'Instrument Serif',serif;font-size:2rem;font-weight:400;margin-bottom:.6rem}
+.sec-sub{text-align:center;color:var(--text2);margin-bottom:2.8rem;font-size:.92rem;line-height:1.65}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.1rem;max-width:940px;margin:0 auto}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;transition:all .25s}
+.feat-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.feat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:.9rem}
+.ic-blue{background:rgba(74,144,217,.12)}.ic-red{background:rgba(232,85,85,.12)}.ic-green{background:rgba(61,186,126,.12)}.ic-amber{background:rgba(240,168,50,.12)}.ic-teal{background:rgba(45,196,181,.12)}.ic-purple{background:rgba(130,100,220,.12)}
+.feat-card h3{font-size:.92rem;font-weight:600;margin-bottom:.45rem}
+.feat-card p{font-size:.82rem;color:var(--text2);line-height:1.65}
+.emerg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;max-width:940px;margin:0 auto}
+.etag{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:.75rem 1rem;text-align:center;font-size:.8rem;color:var(--text2);font-weight:500;transition:all .2s;cursor:pointer}
+.etag:hover{border-color:var(--blue);color:var(--blue);background:rgba(74,144,217,.07);transform:translateY(-2px)}
+.etag.crit{border-color:rgba(232,85,85,.2);color:rgba(232,85,85,.8)}
+.etag.crit:hover{background:rgba(232,85,85,.07);border-color:var(--red)}
+.trust-row{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;max-width:800px;margin:0 auto}
+.trust-item{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:.75rem 1.2rem}
+.trust-item span:last-child{font-size:.82rem;color:var(--text2);font-weight:500}
+footer{padding:2.5rem 2rem;text-align:center;border-top:1px solid var(--border);background:var(--bg2)}
+.disclaimer{max-width:600px;margin:0 auto 1rem;background:rgba(232,85,85,.06);border:1px solid rgba(232,85,85,.18);border-radius:10px;padding:1rem 1.2rem;font-size:.82rem;color:var(--text2);line-height:1.65}
+.disclaimer strong{color:var(--red)}
+.footer-note{font-size:.76rem;color:var(--text3)}
+
+/* ── CHAT PAGE ── */
+#chatpage{display:none;flex-direction:column;height:100vh;max-height:100vh;overflow:hidden}
+.chat-header{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.4rem;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;gap:.8rem}
+.chat-header-left{display:flex;align-items:center;gap:.8rem}
+.back-btn{display:flex;align-items:center;gap:5px;border:1px solid var(--border);color:var(--text2);padding:.4rem .8rem;border-radius:8px;font-size:.8rem;transition:all .2s}
+.back-btn:hover{background:var(--card2);color:var(--text)}
+.chat-av{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.chat-title-txt{font-weight:600;font-size:.92rem}
+.chat-online{font-size:.7rem;color:var(--green);display:flex;align-items:center;gap:4px;margin-top:1px}
+.online-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:blink 2s infinite}
+.chat-actions{display:flex;gap:.45rem}
+.icon-btn{border:1px solid var(--border);color:var(--text2);width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .18s}
+.icon-btn:hover{background:var(--card2);color:var(--text);border-color:var(--border2)}
+.msgs-wrap{flex:1;overflow-y:auto;padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:.9rem;min-height:0}
+.msg-row{display:flex;gap:8px;animation:msgIn .26s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-row.user{flex-direction:row-reverse;align-self:flex-end;max-width:78%}
+.msg-row.ai{align-self:flex-start;max-width:88%}
+.msg-av{width:30px;height:30px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;align-self:flex-end}
+.msg-av.ai{background:linear-gradient(135deg,var(--blue),var(--teal))}
+.msg-av.user{background:var(--card2);border:1px solid var(--border2)}
+.msg-body{flex:1;min-width:0}
+.bubble{background:var(--card);border:1px solid var(--border);border-radius:14px;border-bottom-left-radius:3px;padding:.85rem 1.05rem;font-size:.855rem;line-height:1.72}
+.msg-row.user .bubble{background:linear-gradient(135deg,var(--blue3),#1d5ca0);border:1px solid rgba(74,144,217,.35);border-radius:14px;border-bottom-right-radius:3px;color:#deeaf8}
+.msg-time{font-size:.66rem;color:var(--text3);margin-top:3px;padding:0 2px}
+.msg-row.user .msg-time{text-align:right}
+.emerg-alert{background:rgba(232,85,85,.08);border:1px solid rgba(232,85,85,.4);border-radius:14px;padding:1.1rem 1.25rem;animation:alertPop .4s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes alertPop{0%{transform:scale(.88);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.ea-head{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--red);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+.ea-pulse{width:8px;height:8px;background:var(--red);border-radius:50%;animation:epulse 1s infinite;flex-shrink:0}
+@keyframes epulse{0%,100%{box-shadow:0 0 0 0 rgba(232,85,85,.6)}50%{box-shadow:0 0 0 7px rgba(232,85,85,0)}}
+.ea-num{font-size:1.4rem;font-weight:700;color:var(--red);margin:.4rem 0;font-family:'Instrument Serif',serif}
+.ea-desc{font-size:.8rem;color:var(--text2);line-height:1.6}
+.steps{margin:.6rem 0 0;display:flex;flex-direction:column;gap:.45rem}
+.step-item{display:flex;gap:.6rem;align-items:flex-start}
+.step-num{width:22px;height:22px;border-radius:6px;background:rgba(74,144,217,.15);color:var(--blue);font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-txt{font-size:.845rem;line-height:1.65;color:var(--text2)}
+.warn-box{background:rgba(240,168,50,.08);border-left:3px solid var(--amber);border-radius:0 7px 7px 0;padding:.6rem .85rem;margin:.45rem 0;font-size:.81rem;color:var(--amber);line-height:1.6}
+.msg-hdr{font-size:.87rem;font-weight:600;color:var(--text);margin:.7rem 0 .2rem}
+.msg-para{font-size:.855rem;line-height:1.72;color:var(--text2);margin-bottom:.2rem}
+.typing-bubble{background:var(--card);border:1px solid var(--border);border-radius:14px;border-bottom-left-radius:3px;padding:.7rem .95rem;display:inline-flex}
+.typing{display:flex;gap:4px;align-items:center}
+.typing span{width:6px;height:6px;background:var(--text3);border-radius:50%;animation:typeBounce .88s infinite}
+.typing span:nth-child(2){animation-delay:.18s}.typing span:nth-child(3){animation-delay:.36s}
+@keyframes typeBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+.quick-bar{padding:.6rem 1.4rem .45rem;border-top:1px solid var(--border);background:var(--bg);flex-shrink:0}
+.quick-label{font-size:.67rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);font-weight:600;margin-bottom:.45rem}
+.chips-row{display:flex;gap:.4rem;overflow-x:auto;flex-wrap:nowrap;padding-bottom:.35rem;scrollbar-width:none}
+.chips-row::-webkit-scrollbar{display:none}
+.chip{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:.3rem .8rem;font-size:.74rem;white-space:nowrap;color:var(--text2);flex-shrink:0;transition:all .15s;cursor:pointer}
+.chip:hover{border-color:var(--blue);color:var(--blue);background:rgba(74,144,217,.07)}
+.chip.urg{border-color:rgba(232,85,85,.25);color:rgba(232,85,85,.8)}
+.chip.urg:hover{background:rgba(232,85,85,.07);border-color:var(--red)}
+.input-area{padding:.85rem 1.4rem 1.1rem;border-top:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.input-row{display:flex;gap:.6rem;align-items:flex-end}
+.mic-btn{background:var(--card);border:1px solid var(--border);color:var(--text2);width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .18s}
+.mic-btn:hover{border-color:var(--blue);color:var(--blue)}
+.mic-btn.rec{background:rgba(232,85,85,.12);border-color:var(--red);color:var(--red);animation:recPulse 1.2s infinite}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,85,85,.3)}50%{box-shadow:0 0 0 5px rgba(232,85,85,0)}}
+.input-wrap{flex:1}
+textarea{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.74rem .9rem;color:var(--text);font-family:inherit;font-size:.855rem;resize:none;outline:none;transition:border .18s,box-shadow .18s;line-height:1.55;max-height:120px}
+textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(74,144,217,.08)}
+textarea::placeholder{color:var(--text3)}
+.send-btn{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .18s;border:none}
+.send-btn:hover:not(:disabled){transform:scale(1.08);box-shadow:0 4px 16px rgba(74,144,217,.4)}
+.send-btn:disabled{background:var(--border);cursor:not-allowed;opacity:.45}
+.input-hints{display:flex;justify-content:space-between;align-items:center;margin-top:.4rem}
+.hint-txt{font-size:.68rem;color:var(--text3)}
+.no-key-warn{font-size:.7rem;color:var(--amber);background:rgba(240,168,50,.08);border:1px solid rgba(240,168,50,.2);border-radius:6px;padding:.25rem .65rem}
+/* History panel */
+.hist-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:49;backdrop-filter:blur(3px)}
+.hist-overlay.open{display:block}
+.hist-panel{display:none;position:fixed;right:0;top:0;bottom:0;width:280px;background:var(--bg2);border-left:1px solid var(--border);padding:1.3rem;overflow-y:auto;z-index:50;animation:slideIn .22s ease}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.hist-panel.open{display:block}
+.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem}
+.hist-title{font-weight:600;font-size:.92rem}
+.close-hist{background:none;border:none;color:var(--text3);font-size:20px;line-height:1;cursor:pointer}
+.close-hist:hover{color:var(--text)}
+.hist-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.75rem;margin-bottom:.55rem;cursor:pointer;transition:all .18s}
+.hist-item:hover{border-color:var(--border2)}
+.hist-q{font-size:.8rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.hist-meta{font-size:.68rem;color:var(--text3);display:flex;align-items:center;gap:5px}
+.hist-tag{padding:2px 6px;border-radius:4px;font-size:.66rem;font-weight:700}
+.tag-emerg{background:rgba(232,85,85,.12);color:var(--red)}
+.tag-gen{background:rgba(74,144,217,.12);color:var(--blue)}
+.no-hist{text-align:center;color:var(--text3);font-size:.82rem;padding:2rem 0}
+.clr-hist{background:transparent;border:1px solid var(--border);color:var(--text3);width:100%;padding:.58rem;border-radius:8px;font-size:.8rem;margin-top:.5rem;transition:all .18s;cursor:pointer}
+.clr-hist:hover{border-color:var(--red);color:var(--red)}
+/* API status badge */
+.api-status{display:flex;align-items:center;gap:5px;font-size:.72rem;padding:.28rem .7rem;border-radius:12px;font-weight:500}
+.api-status.active{background:rgba(61,186,126,.1);color:var(--green);border:1px solid rgba(61,186,126,.25)}
+.api-status.inactive{background:rgba(240,168,50,.1);color:var(--amber);border:1px solid rgba(240,168,50,.25)}
+.status-dot{width:6px;height:6px;border-radius:50%}
+.active .status-dot{background:var(--green);animation:blink 2s infinite}
+.inactive .status-dot{background:var(--amber)}
+@media(max-width:640px){.nav{padding:.9rem 1.1rem}.nav-links .nav-link{display:none}.hero{padding:3rem 1.1rem 2.5rem}.hero h1{font-size:2.2rem}.hero-stats{gap:1.5rem}.section{padding:3.5rem 1.1rem}.chat-header{padding:.75rem .9rem}.msgs-wrap{padding:.9rem}.quick-bar{padding:.55rem .9rem .4rem}.input-area{padding:.7rem .9rem .95rem}.hist-panel{width:100%}}
+</style>
+</head>
+<body>
+
+<!-- ── API KEY SETUP MODAL ── -->
+<div id="apiModal">
+  <div class="api-box">
+    <div class="api-logo"><div class="api-logo-icon">🏥</div>MediAssist AI</div>
+    <div class="api-title">Set Up Your Free Gemini API Key</div>
+    <div class="api-sub">MediAssist uses Google Gemini AI for intelligent first aid guidance. It's 100% free — no credit card required ever.</div>
+    <div class="api-steps">
+      <div class="api-step"><div class="api-step-n">1</div><p>Visit <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a> and sign in with your <strong>Google / Gmail account</strong>.</p></div>
+      <div class="api-step"><div class="api-step-n">2</div><p>In the left sidebar click <strong>"Get API Key"</strong>.</p></div>
+      <div class="api-step"><div class="api-step-n">3</div><p>Click <strong>"Create API key"</strong> → <strong>"Create API key in new project"</strong>.</p></div>
+      <div class="api-step"><div class="api-step-n">4</div><p>Copy the key (starts with <strong>AIza...</strong>) and paste it below.</p></div>
+      <div class="api-step"><div class="api-step-n">5</div><p>Completely free — 1 million tokens/day, no payment needed ever.</p></div>
+    </div>
+    <div class="api-input-wrap">
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off">
+      <button class="eye-btn" onclick="toggleKeyVis()" id="eyeBtn">👁</button>
+    </div>
+    <button class="api-save-btn" onclick="saveApiKey()">Save Key & Launch MediAssist →</button>
+    <div class="api-note">
+      Key stored locally in your browser only. <a href="https://aistudio.google.com" target="_blank">Get free Gemini key →</a><br>
+      You can update your key anytime using the 🔑 button.
+    </div>
+  </div>
+</div>
+
+<!-- ── LANDING PAGE ── -->
+<div id="landing">
+  <nav class="nav">
+    <div class="logo"><div class="logo-icon">🏥</div>MediAssist</div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="scrollToId('features')">Features</button>
+      <button class="nav-link" onclick="scrollToId('emergencies')">Emergencies</button>
+      <button class="key-btn" onclick="showApiModal()">🔑 API Key</button>
+      <button class="nav-cta" onclick="openChat()">Open First Aid Guide →</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><span class="badge-dot"></span>AI-Powered · Available 24/7 · Always Free</div>
+      <h1>Instant First Aid Guidance<br>When <em>Every Second</em> Counts</h1>
+      <p class="hero-desc">Get real AI-driven first aid instructions for any emergency. From cuts to cardiac events — clear, step-by-step guidance powered by Claude AI before professional help arrives.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="openChat()">🩺 Start First Aid Chat</button>
+        <button class="btn-outline" onclick="scrollToId('features')">Learn More ↓</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">22+</div><div class="stat-lbl">Emergency Types</div></div>
+        <div class="stat"><div class="stat-num">&lt;3s</div><div class="stat-lbl">Response Time</div></div>
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-lbl">AI-Powered</div></div>
+        <div class="stat"><div class="stat-num">24/7</div><div class="stat-lbl">Always Available</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="features">
+    <h2 class="sec-title">Built for Real Emergencies</h2>
+    <p class="sec-sub">Every feature designed to save time — and save lives</p>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon ic-red">🚨</div><h3>Emergency Detection</h3><p>AI instantly detects life-threatening situations and triggers priority red alerts with emergency numbers.</p></div>
+      <div class="feat-card"><div class="feat-icon ic-blue">🧠</div><h3>Claude AI Analysis</h3><p>Real AI analyzes your description and provides medically-accurate, context-aware first aid steps instantly.</p></div>
+      <div class="feat-card"><div class="feat-icon ic-green">📋</div><h3>Step-by-Step Guidance</h3><p>Clear numbered instructions you can follow under extreme pressure — simple even in high-stress situations.</p></div>
+      <div class="feat-card"><div class="feat-icon ic-amber">🎙️</div><h3>Voice Input</h3><p>Speak your symptoms when typing is impossible. Hands-free voice-to-text using your device microphone.</p></div>
+      <div class="feat-card"><div class="feat-icon ic-teal">💬</div><h3>Chat History</h3><p>All conversations saved locally. Review instructions and share with first responders anytime.</p></div>
+      <div class="feat-card"><div class="feat-icon ic-purple">🌐</div><h3>Multi-language Ready</h3><p>Ask questions in your language. The AI understands and responds in the language you use.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="emergencies">
+    <h2 class="sec-title">Emergencies We Cover</h2>
+    <p class="sec-sub">Tap any condition to get immediate AI first aid guidance</p>
+    <div class="emerg-grid">
+      <button class="etag crit" onclick="startWith('heart attack symptoms — what should I do?')">💔 Heart Attack</button>
+      <button class="etag crit" onclick="startWith('stroke symptoms — what should I do?')">🧠 Stroke</button>
+      <button class="etag crit" onclick="startWith('someone is choking — what should I do?')">😮 Choking</button>
+      <button class="etag crit" onclick="startWith('severe bleeding — how to stop it?')">🩸 Severe Bleeding</button>
+      <button class="etag crit" onclick="startWith('seizure is not stopping — what should I do?')">⚡ Seizure</button>
+      <button class="etag crit" onclick="startWith('poisoning or overdose — what should I do?')">☠️ Poisoning</button>
+      <button class="etag" onclick="startWith('burn injury — first aid steps?')">🔥 Burns</button>
+      <button class="etag" onclick="startWith('fractured or broken bone — first aid?')">🦴 Fractures</button>
+      <button class="etag" onclick="startWith('high fever — what should I do?')">🌡️ High Fever</button>
+      <button class="etag" onclick="startWith('person has fainted — what should I do?')">😵 Fainting</button>
+      <button class="etag" onclick="startWith('snake bite — first aid steps?')">🐍 Snake Bite</button>
+      <button class="etag" onclick="startWith('electric shock injury — first aid?')">⚡ Electric Shock</button>
+      <button class="etag" onclick="startWith('nosebleed — how to stop it?')">👃 Nosebleed</button>
+      <button class="etag" onclick="startWith('heat stroke or heat exhaustion — first aid?')">☀️ Heat Stroke</button>
+      <button class="etag" onclick="startWith('allergic reaction symptoms — what should I do?')">🤧 Allergic Reaction</button>
+      <button class="etag" onclick="startWith('breathing difficulty — what should I do?')">😤 Breathing Difficulty</button>
+      <button class="etag" onclick="startWith('eye injury — first aid steps?')">👁️ Eye Injury</button>
+      <button class="etag" onclick="startWith('head injury or concussion — what should I do?')">🤕 Head Injury</button>
+      <button class="etag" onclick="startWith('diabetic emergency — what should I do?')">💉 Diabetic Emergency</button>
+      <button class="etag" onclick="startWith('drowning victim — first aid steps?')">🌊 Drowning</button>
+      <button class="etag" onclick="startWith('cut or wound — first aid steps?')">🩹 Cuts & Wounds</button>
+      <button class="etag" onclick="startWith('sprain or muscle injury — first aid?')">🦵 Sprains</button>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <h2 class="sec-title">Trusted & Safe</h2>
+    <p class="sec-sub">Built with medical accuracy and user safety in mind</p>
+    <div class="trust-row">
+      <div class="trust-item"><span>🏥</span><span>Medical Guidelines Based</span></div>
+      <div class="trust-item"><span>🔒</span><span>Privacy First</span></div>
+      <div class="trust-item"><span>🌐</span><span>Works Offline (Quick Tips)</span></div>
+      <div class="trust-item"><span>📱</span><span>Mobile Friendly</span></div>
+      <div class="trust-item"><span>⚡</span><span>Instant Responses</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="disclaimer"><strong>⚠️ Medical Disclaimer:</strong> MediAssist provides general first aid guidance only. It is NOT a substitute for professional medical care. In emergencies, always call 112 / 911 first. This tool is for informational purposes only.</div>
+    <div class="footer-note">MediAssist AI · Powered by Claude · Built for emergencies · Always free</div>
+  </footer>
+</div>
+
+<!-- ── CHAT PAGE ── -->
+<div id="chatpage">
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <button class="back-btn" onclick="closeChatPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:9px">
+        <div class="chat-av">🩺</div>
+        <div>
+          <div class="chat-title-txt">MediAssist AI</div>
+          <div class="chat-online"><span class="online-dot"></span>AI First Aid Guide</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.6rem">
+      <div id="apiStatusBadge" class="api-status inactive"><span class="status-dot"></span>No API Key</div>
+      <div class="chat-actions">
+        <button class="icon-btn" onclick="showApiModal()" title="Set API Key">🔑</button>
+        <button class="icon-btn" onclick="newChat()" title="New Chat">✏️</button>
+        <button class="icon-btn" onclick="toggleHist()" title="History">📋</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="msgs-wrap" id="msgsWrap"></div>
+
+  <div class="quick-bar">
+    <div class="quick-label">Quick Symptoms</div>
+    <div class="chips-row">
+      <button class="chip urg" onclick="sendQ('heart attack symptoms')">💔 Heart Attack</button>
+      <button class="chip urg" onclick="sendQ('stroke symptoms')">🧠 Stroke</button>
+      <button class="chip urg" onclick="sendQ('choking emergency')">😮 Choking</button>
+      <button class="chip urg" onclick="sendQ('severe bleeding')">🩸 Bleeding</button>
+      <button class="chip" onclick="sendQ('burn injury first aid')">🔥 Burns</button>
+      <button class="chip" onclick="sendQ('broken bone fracture')">🦴 Fracture</button>
+      <button class="chip" onclick="sendQ('high fever treatment')">🌡️ Fever</button>
+      <button class="chip" onclick="sendQ('snake bite first aid')">🐍 Snake Bite</button>
+      <button class="chip" onclick="sendQ('seizure not stopping')">⚡ Seizure</button>
+      <button class="chip" onclick="sendQ('allergic reaction anaphylaxis')">🤧 Allergy</button>
+      <button class="chip" onclick="sendQ('heat stroke emergency')">☀️ Heat Stroke</button>
+      <button class="chip" onclick="sendQ('poisoning overdose')">☠️ Poisoning</button>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-row">
+      <button class="mic-btn" id="micBtn" onclick="toggleVoice()" title="Voice Input">🎙️</button>
+      <div class="input-wrap">
+        <textarea id="userInput" placeholder="Describe the emergency or symptoms..." rows="1" onkeydown="onKey(event)" oninput="autoResize(this)"></textarea>
+      </div>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">➤</button>
+    </div>
+    <div class="input-hints">
+      <span class="hint-txt" id="voiceHint">🎙️ Tap mic for voice input</span>
+      <span id="noKeyHint" class="no-key-warn" style="display:none">⚠️ Add API key for AI responses</span>
+    </div>
+  </div>
+</div>
+
+<!-- History Panel -->
+<div class="hist-overlay" id="histOverlay" onclick="closeHistPanel()"></div>
+<div class="hist-panel" id="histPanel">
+  <div class="hist-head">
+    <div class="hist-title">Chat History</div>
+    <button class="close-hist" onclick="closeHistPanel()">×</button>
+  </div>
+  <div id="histList"></div>
+  <button class="clr-hist" onclick="clearAllHistory()">🗑️ Clear All History</button>
+</div>
+
+<script>
+// ── CONSTANTS ──────────────────────────────────────────
+const EMERGENCY_KW = ['chest pain','heart attack','not breathing','unconscious','severe bleeding',
+  'stroke','seizure not stop','poisoning','overdose','anaphylaxis','stopped breathing','cardiac arrest',
+  'choking','turning blue','not responding','unresponsive','face drooping','no heartbeat','cannot breathe'];
+
+const SYSTEM_PROMPT = `You are MediAssist AI, an expert first aid guide chatbot. Your role is to provide immediate, clear, accurate first aid instructions for medical emergencies and health situations.
+
+CRITICAL RULES:
+1. ALWAYS start with emergency detection. If the situation is life-threatening (heart attack, stroke, severe bleeding, not breathing, unconscious, seizure, poisoning, choking, electric shock, anaphylaxis), your VERY FIRST LINE must be: "🚨 CALL 112 / 911 IMMEDIATELY — This is a life-threatening emergency."
+2. Give step-by-step numbered first aid instructions that are easy to follow under stress.
+3. Use clear, simple language. Avoid jargon.
+4. Include warnings about what NOT to do when relevant.
+5. Always end non-emergency responses with: when to seek professional medical help.
+6. Keep responses focused and actionable — no unnecessary preamble.
+7. If asked in another language, respond in that language.
+8. You cover: heart attack, stroke, choking, burns, bleeding, fractures, fever, fainting, snake bite, poisoning, electric shock, nosebleed, heat stroke, seizures, allergic reactions, breathing difficulty, head injury, eye injury, drowning, diabetic emergency, sprains, and any other first aid situation.
+9. Format your responses with clear headers using **bold**, numbered steps for instructions, and ⚠️ Warning: for important cautions.
+10. Be concise but complete. Every second matters in an emergency.`;
+
+// ── STATE ──────────────────────────────────────────────
+let chatHistory = [], savedChats = [], isBusy = false;
+let recognition = null, isRecording = false, pendingMsg = null;
+let sessionId = Date.now();
+try { savedChats = JSON.parse(localStorage.getItem('medi_v5') || '[]'); } catch(e) {}
+
+// ── API KEY MANAGEMENT ─────────────────────────────────
+function getApiKey() { return localStorage.getItem('medi_apikey') || ''; }
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key) { alert('Please enter your API key.'); return; }
+  if (!key.startsWith('AIza')) { alert('That doesn\'t look like a valid Gemini API key. It should start with "AIza".'); return; }
+  localStorage.setItem('medi_apikey', key);
+  document.getElementById('apiModal').classList.add('hidden');
+  updateApiStatus();
+  // If we came from chat, stay there
+  if (document.getElementById('chatpage').style.display === 'flex') {
+    document.getElementById('noKeyHint').style.display = 'none';
+    showWelcome();
+  }
+}
+function showApiModal() {
+  const existing = getApiKey();
+  if (existing) document.getElementById('apiKeyInput').value = existing;
+  document.getElementById('apiModal').classList.remove('hidden');
+}
+function toggleKeyVis() {
+  const inp = document.getElementById('apiKeyInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+function updateApiStatus() {
+  const has = !!getApiKey();
+  const badge = document.getElementById('apiStatusBadge');
+  const hint = document.getElementById('noKeyHint');
+  if (badge) {
+    badge.className = 'api-status ' + (has ? 'active' : 'inactive');
+    badge.innerHTML = `<span class="status-dot"></span>${has ? 'AI Active' : 'No API Key'}`;
+  }
+  if (hint) hint.style.display = has ? 'none' : 'inline-block';
+}
+
+// ── INIT ───────────────────────────────────────────────
+window.addEventListener('load', () => {
+  // API key baked in — always hide modal and go straight to chat
+  document.getElementById('apiModal').classList.add('hidden');
+  updateApiStatus();
+  openChat();
+});
+
+// ── NAVIGATION ─────────────────────────────────────────
+function openChat() {
+  document.getElementById('landing').style.display = 'none';
+  const cp = document.getElementById('chatpage'); cp.style.display = 'flex';
+  updateApiStatus();
+  if (!chatHistory.length) showWelcome();
+  if (pendingMsg) { const m = pendingMsg; pendingMsg = null; setTimeout(() => sendQ(m), 380); }
+  setTimeout(() => document.getElementById('userInput').focus(), 120);
+}
+function closeChatPage() {
+  document.getElementById('chatpage').style.display = 'none';
+  document.getElementById('landing').style.display = 'flex';
+  closeHistPanel();
+}
+function startWith(m) { pendingMsg = m; openChat(); }
+function scrollToId(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }
+
+// ── WELCOME ────────────────────────────────────────────
+function showWelcome() {
+  addMsg(`**Hello, I'm MediAssist AI** — your intelligent 24/7 first aid guide powered by Claude AI.\n\nI can help with any medical emergency or first aid situation. Just describe what's happening and I'll give you immediate, step-by-step instructions.\n\n**⚠️ Warning:** For any life-threatening emergency, always call **112 / 911 first**. I provide guidance while help is on the way.\n\n**Quick tips you can ask me:**\n- "My child has a high fever, what do I do?"\n- "Someone is having a heart attack"\n- "There's a deep cut that won't stop bleeding"\n- "Someone fainted and isn't waking up"\n\nWhat emergency do you need help with?`, 'ai', false, false);
+}
+
+// ── HELPERS ────────────────────────────────────────────
+function isEmerg(t) { return EMERGENCY_KW.some(k => t.toLowerCase().includes(k)); }
+function tstamp() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+function esc(s) { const d = document.createElement('div'); d.appendChild(document.createTextNode(s)); return d.innerHTML; }
+function fmt(t) {
+  return t
+    .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--text);font-weight:600">$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>');
+}
+
+// ── CONTENT PARSER ─────────────────────────────────────
+function parseContent(text) {
+  const c = document.createElement('div');
+  let stepsDiv = null, bulletUl = null;
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line) { stepsDiv = null; bulletUl = null; continue; }
+    const stepM = line.match(/^(\d+)[.)]\s+(.+)/);
+    const boldM = line.match(/^\*\*(.+?)\*\*:?\s*(.*)/);
+    const warnM = line.startsWith('⚠️') || /^warning:/i.test(line);
+    const bulletM = line.match(/^[-•]\s+(.+)/);
+    if (stepM) {
+      bulletUl = null;
+      if (!stepsDiv) { stepsDiv = document.createElement('div'); stepsDiv.className = 'steps'; c.appendChild(stepsDiv); }
+      const si = document.createElement('div'); si.className = 'step-item';
+      const sn = document.createElement('div'); sn.className = 'step-num'; sn.textContent = stepM[1];
+      const st = document.createElement('div'); st.className = 'step-txt'; st.innerHTML = fmt(stepM[2]);
+      si.appendChild(sn); si.appendChild(st); stepsDiv.appendChild(si);
+    } else if (warnM) {
+      stepsDiv = null; bulletUl = null;
+      const w = document.createElement('div'); w.className = 'warn-box'; w.innerHTML = fmt(line); c.appendChild(w);
+    } else if (boldM) {
+      stepsDiv = null; bulletUl = null;
+      const h = document.createElement('div'); h.className = 'msg-hdr'; h.innerHTML = fmt(boldM[1]); c.appendChild(h);
+      if (boldM[2].trim()) { const p = document.createElement('div'); p.className = 'msg-para'; p.innerHTML = fmt(boldM[2]); c.appendChild(p); }
+    } else if (bulletM) {
+      stepsDiv = null;
+      if (!bulletUl) { bulletUl = document.createElement('ul'); bulletUl.style.cssText = 'margin:.4rem 0 .4rem 1.1rem;display:flex;flex-direction:column;gap:3px'; c.appendChild(bulletUl); }
+      const li = document.createElement('li'); li.style.cssText = 'font-size:.835rem;line-height:1.65;color:var(--text2)'; li.innerHTML = fmt(bulletM[1]); bulletUl.appendChild(li);
+    } else {
+      stepsDiv = null; bulletUl = null;
+      const p = document.createElement('div'); p.className = 'msg-para'; p.innerHTML = fmt(line); c.appendChild(p);
+    }
+  }
+  return c;
+}
+
+// ── ADD MESSAGE ────────────────────────────────────────
+function addMsg(content, role, emerg = false, save = true) {
+  const wrap = document.getElementById('msgsWrap');
+  if (emerg && role === 'ai') {
+    const el = document.createElement('div'); el.className = 'emerg-alert';
+    el.innerHTML = `<div class="ea-head"><span class="ea-pulse"></span>🚨 EMERGENCY DETECTED</div><div class="ea-num">📞 CALL 112 / 911 NOW</div><div class="ea-desc">This is a <strong>life-threatening emergency</strong>. Call emergency services immediately — do not delay. First aid below is temporary support only.</div>`;
+    wrap.appendChild(el); el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }
+  const row = document.createElement('div'); row.className = `msg-row ${role}`;
+  const av = document.createElement('div'); av.className = `msg-av ${role}`; av.textContent = role === 'ai' ? '🩺' : '👤';
+  const body = document.createElement('div'); body.className = 'msg-body';
+  const bub = document.createElement('div'); bub.className = 'bubble'; bub.appendChild(parseContent(content));
+  const ts = document.createElement('div'); ts.className = 'msg-time'; ts.textContent = tstamp();
+  body.appendChild(bub); body.appendChild(ts);
+  if (role === 'ai') { row.appendChild(av); row.appendChild(body); } else { row.appendChild(body); row.appendChild(av); }
+  wrap.appendChild(row);
+  requestAnimationFrame(() => row.scrollIntoView({ behavior: 'smooth', block: 'end' }));
+  if (save) {
+    chatHistory.push({ role: role === 'ai' ? 'assistant' : 'user', content });
+    if (role === 'user') saveSession(content, emerg); else updateSession();
+  }
+}
+
+// ── TYPING INDICATOR ───────────────────────────────────
+function showTyping() {
+  const wrap = document.getElementById('msgsWrap');
+  const row = document.createElement('div'); row.className = 'msg-row ai'; row.id = 'typingRow';
+  const av = document.createElement('div'); av.className = 'msg-av ai'; av.textContent = '🩺';
+  const body = document.createElement('div'); body.className = 'msg-body';
+  body.innerHTML = '<div class="typing-bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+  row.appendChild(av); row.appendChild(body); wrap.appendChild(row);
+  row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+function hideTyping() { document.getElementById('typingRow')?.remove(); }
+
+// ── OFFLINE FIRST-AID KNOWLEDGE BASE ──────────────────
+const KB = {
+  'heart attack': `**🚨 CALL 112 / 911 IMMEDIATELY — This is a life-threatening emergency.**\n\n**Heart Attack First Aid:**\n\n1. Call emergency services (112/911) right away — do not delay.\n2. Have the person sit or lie down in a comfortable position (sitting up slightly eases breathing).\n3. Loosen any tight clothing around the neck and chest.\n4. If the person is not allergic to aspirin and is conscious, give one adult aspirin (325mg) or four baby aspirins (81mg each) to chew slowly.\n5. If the person becomes unconscious and stops breathing, begin CPR immediately.\n6. Stay with them and keep them calm until help arrives.\n7. Do NOT give food or water.\n8. Do NOT let them walk around.\n\n**⚠️ Warning:** Do not wait to see if symptoms go away — every minute matters in a heart attack.\n\n**Signs of heart attack:** Chest pain/pressure, pain spreading to arm/jaw/back, shortness of breath, sweating, nausea, dizziness.`,
+
+  'stroke': `**🚨 CALL 112 / 911 IMMEDIATELY — This is a life-threatening emergency.**\n\n**Stroke First Aid — Use the FAST method:**\n\n1. **F — Face:** Ask the person to smile. Does one side droop?\n2. **A — Arms:** Ask them to raise both arms. Does one drift downward?\n3. **S — Speech:** Ask them to repeat a phrase. Is speech slurred or strange?\n4. **T — Time:** If ANY of these are YES — call 112/911 immediately.\n\n**While waiting for help:**\n5. Keep the person calm and still.\n6. Lay them on their side if unconscious (recovery position).\n7. Do NOT give food, water, or any medications.\n8. Note the exact time symptoms started — this is critical for doctors.\n9. Loosen tight clothing.\n10. Do not leave them alone.\n\n**⚠️ Warning:** Never ignore stroke symptoms, even if they seem to go away — this could be a mini-stroke warning.\n\nSeek professional medical care immediately — call emergency services now.`,
+
+  'choking': `**🚨 CALL 112 / 911 IMMEDIATELY if the person cannot breathe, speak, or cough.**\n\n**Choking First Aid — Heimlich Maneuver:**\n\n**If the person CAN cough — encourage them to keep coughing.**\n\n**If the person CANNOT cough, speak, or breathe:**\n1. Stand behind the person and wrap your arms around their waist.\n2. Make a fist with one hand and place it thumb-side against the abdomen — just above the navel and below the breastbone.\n3. Grasp your fist with the other hand.\n4. Give quick, hard, upward thrusts — repeat until object is expelled.\n5. Repeat up to 5 times.\n\n**If the person becomes unconscious:**\n6. Lower them carefully to the ground.\n7. Call 112/911 immediately.\n8. Begin CPR — chest compressions may help dislodge the object.\n\n**For infants under 1 year:** Use 5 back blows + 5 chest thrusts (NOT abdominal thrusts).\n\n**⚠️ Warning:** Never do blind finger sweeps in the mouth unless you can clearly see the object.\n\nSeek medical care immediately after any choking episode.`,
+
+  'bleeding': `**🚨 For SEVERE uncontrolled bleeding — CALL 112 / 911 IMMEDIATELY.**\n\n**Severe Bleeding First Aid:**\n\n1. Call 112/911 for severe bleeding.\n2. Apply firm, direct pressure to the wound using a clean cloth, bandage, or clothing.\n3. Do NOT remove the cloth — if it soaks through, add more on top and press harder.\n4. Maintain constant pressure for at least 10–15 minutes without lifting.\n5. If the wound is on an arm or leg and bleeding is life-threatening, apply a tourniquet 5–7 cm above the wound. Note the time applied.\n6. Elevate the injured area above the heart level if possible.\n7. Keep the person lying down and warm.\n8. Do NOT remove embedded objects — stabilize them in place.\n\n**⚠️ Warning:** Do not use a tourniquet unless bleeding is uncontrollable — it can cause tissue damage.\n\nSeek professional medical care immediately for all severe wounds.`,
+
+  'seizure': `**🚨 CALL 112 / 911 if: seizure lasts more than 5 minutes, person doesn't wake up, or there is injury.**\n\n**Seizure First Aid:**\n\n1. Stay calm and stay with the person.\n2. Clear the area of hard or sharp objects that could cause injury.\n3. Gently cushion the head with something soft.\n4. Turn the person onto their side (recovery position) to prevent choking.\n5. Do NOT restrain the person — let the seizure run its course.\n6. Do NOT put anything in their mouth — they cannot swallow their tongue.\n7. Time the seizure from start to finish.\n8. After the seizure, keep them on their side, speak calmly, and stay until fully conscious.\n\n**Call 112/911 immediately if:**\n- Seizure lasts more than 5 minutes\n- The person does not regain consciousness\n- A second seizure follows quickly\n- The person is injured, pregnant, or diabetic\n- This is their first known seizure\n\nSeek medical evaluation after every seizure.`,
+
+  'burn': `**For severe burns (large area, deep, on face/hands/genitals) — CALL 112 / 911 IMMEDIATELY.**\n\n**Burn First Aid:**\n\n1. Remove the person from the source of the burn safely.\n2. Cool the burn immediately with cool (not ice cold) running water for at least 10–20 minutes.\n3. Remove jewelry, watches, and clothing near the burn — unless stuck to the skin.\n4. Do NOT apply ice, butter, toothpaste, or any home remedies.\n5. Do NOT burst any blisters.\n6. Cover loosely with a sterile non-stick bandage or clean cling film.\n7. Give over-the-counter pain relief (paracetamol/ibuprofen) if available and not allergic.\n\n**Seek emergency care immediately for:**\n- Burns larger than the palm of the hand\n- Burns on face, hands, feet, genitals, or joints\n- Chemical or electrical burns\n- Burns with white or charred skin (3rd degree)\n- Burns in children or elderly\n\n**⚠️ Warning:** Never put ice directly on a burn — it can cause frostbite and worsen damage.`,
+
+  'fracture': `**For severe fractures with bone visible, heavy bleeding, or suspected spine injury — CALL 112 / 911.**\n\n**Fracture / Broken Bone First Aid:**\n\n1. Keep the person still — do not try to straighten the bone.\n2. Immobilize the injured area in the position you found it.\n3. Apply a splint if available — use stiff material (rolled newspaper, board) padded with cloth above and below the break. Do not tie too tight.\n4. Apply ice wrapped in cloth to reduce swelling — do not apply directly to skin.\n5. Elevate the injured limb if possible.\n6. Control any bleeding with gentle pressure around (not on) the wound.\n7. Do NOT attempt to push bone back in if visible.\n\n**Call 112/911 for:**\n- Suspected neck or spine fractures — do not move the person\n- Large bones (thigh, pelvis)\n- Bone visible through skin\n- Loss of feeling in the limb\n\nSeek medical care — all fractures need professional evaluation.`,
+
+  'fever': `**CALL 112 / 911 or go to ER if fever is above 40°C (104°F) or if unconscious / having seizures.**\n\n**High Fever First Aid:**\n\n1. Give paracetamol (acetaminophen) or ibuprofen as directed on the package — do NOT give aspirin to children.\n2. Encourage the person to drink plenty of fluids (water, juice, clear broth).\n3. Keep the room cool and well ventilated.\n4. Remove excess clothing and blankets.\n5. Apply a cool (not cold) damp cloth to the forehead, neck, and armpits.\n6. Do NOT use ice baths or very cold water — this can cause shivering which raises temperature.\n7. Rest is important — keep the person comfortable.\n\n**Seek medical care immediately if:**\n- Fever above 40°C / 104°F\n- Fever with stiff neck, severe headache, or rash\n- Child under 3 months with any fever\n- Fever lasting more than 3 days\n- Person is confused, difficulty breathing, or has a seizure`,
+
+  'fainting': `**CALL 112 / 911 if person does not regain consciousness within 1–2 minutes.**\n\n**Fainting First Aid:**\n\n1. If you see the person about to faint, lower them gently to the ground.\n2. Lay the person on their back on a flat surface.\n3. Elevate their legs 20–30 cm (12 inches) above heart level to restore blood flow to the brain.\n4. Loosen tight clothing around the neck and waist.\n5. Turn head to the side if they vomit.\n6. Do NOT give food or water until fully conscious.\n7. Once conscious, have them remain lying or sitting for several minutes before standing.\n8. Help them stand slowly to avoid re-fainting.\n\n**Call 112/911 if:**\n- Person doesn't wake up within 1–2 minutes\n- Fainted after a head injury\n- Fainted with chest pain or palpitations\n- Pregnant person faints\n- This is an elderly person\n\nAlways seek medical evaluation after fainting.`,
+
+  'snake bite': `**🚨 CALL 112 / 911 IMMEDIATELY — All snake bites should be treated as emergencies.**\n\n**Snake Bite First Aid:**\n\n1. Call emergency services immediately — treat all bites as potentially venomous.\n2. Keep the person calm and still — movement speeds venom absorption.\n3. Immobilize the bitten limb and keep it at or below heart level.\n4. Remove rings, watches, and tight clothing near the bite (swelling may occur).\n5. Mark the edge of any swelling with a pen and note the time.\n6. Gently clean the bite with soap and water if available.\n7. Cover loosely with a clean bandage.\n\n**DO NOT:**\n- Cut the wound\n- Suck out the venom\n- Apply a tourniquet or ice\n- Give alcohol or painkillers\n- Try to catch the snake (take a photo if safe)\n\n**⚠️ Warning:** Symptoms may be delayed — always seek emergency medical care even if the person feels fine initially.`,
+
+  'poisoning': `**🚨 CALL 112 / 911 OR POISON CONTROL IMMEDIATELY.**\n\n**Poisoning / Overdose First Aid:**\n\n1. Call emergency services (112/911) or your local Poison Control Center immediately.\n2. If the person is unconscious but breathing, place in recovery position (on their side).\n3. If not breathing, begin CPR.\n4. Try to identify what was taken — keep the container, pill bottle, or substance nearby for paramedics.\n5. Note the time the poison was taken and how much.\n6. Do NOT induce vomiting unless specifically instructed by poison control.\n7. Do NOT give food, water, or milk unless instructed.\n8. If poison is on skin or eyes — rinse with large amounts of cool water for 15–20 minutes.\n\n**⚠️ Warning:** Never induce vomiting for corrosive substances (bleach, acids, batteries) — it causes additional burns.\n\nSeek professional medical care immediately.`,
+
+  'electric shock': `**🚨 CALL 112 / 911 IMMEDIATELY — Electric shock is life-threatening.**\n\n**Electric Shock First Aid:**\n\n1. **DO NOT touch the person until the power is OFF** — you could be electrocuted too.\n2. Turn off the power source at the main switch, or use a non-conductive object (dry wood, plastic) to push the source away.\n3. Once safe, call 112/911 immediately.\n4. Check if the person is conscious and breathing.\n5. If not breathing, begin CPR.\n6. If breathing, place in recovery position.\n7. Do NOT move the person if you suspect a spinal injury.\n8. Cover any burns with a sterile non-stick bandage.\n9. Keep the person warm and calm.\n\n**⚠️ Warning:** Internal injuries from electric shock may not be visible — always get full medical evaluation.\n\nAll electric shock victims must be evaluated by medical professionals.`,
+
+  'nosebleed': `**Nosebleed First Aid:**\n\n1. Sit the person upright and lean slightly forward (not backward — blood may go to throat).\n2. Pinch the soft part of the nose (just below the bony bridge) firmly.\n3. Breathe through the mouth.\n4. Hold for 10–15 minutes continuously without releasing to check.\n5. Apply a cold pack or ice wrapped in cloth to the bridge of the nose.\n6. Do NOT tilt the head back — this can cause choking on blood.\n7. Do NOT stuff tissues tightly into the nostril.\n\n**After bleeding stops:**\n- Avoid blowing the nose for several hours\n- Avoid strenuous activity for the rest of the day\n- Keep the head elevated\n\n**Seek medical care if:**\n- Bleeding doesn't stop after 20–30 minutes\n- Nosebleed follows a head injury\n- Blood loss is heavy\n- Person is on blood thinners\n- Nosebleeds are frequent`,
+
+  'heat stroke': `**🚨 CALL 112 / 911 IMMEDIATELY — Heat stroke is life-threatening.**\n\n**Heat Stroke First Aid:**\n\n1. Move the person to a cool place immediately — shade, air-conditioned room.\n2. Call 112/911.\n3. Remove excess clothing.\n4. Cool the person rapidly — this is the priority:\n   - Apply cool water to skin and fan vigorously\n   - Apply ice packs to neck, armpits, and groin\n   - If conscious, give cool water to drink slowly\n5. Do NOT give aspirin or paracetamol — they are ineffective for heat stroke.\n6. If unconscious, place in recovery position.\n7. Monitor breathing — begin CPR if needed.\n\n**Heat Exhaustion vs Heat Stroke:**\n- Heat Exhaustion: heavy sweating, weakness, cool/pale skin — move to cool area, fluids, rest\n- Heat Stroke: hot/red/dry skin, confusion, no sweating — this is an EMERGENCY\n\n**⚠️ Warning:** Heat stroke can cause permanent brain damage or death if not treated within minutes.`,
+
+  'allergic': `**🚨 For severe allergic reaction (anaphylaxis) — CALL 112 / 911 IMMEDIATELY.**\n\n**Allergic Reaction First Aid:**\n\n**Signs of anaphylaxis:** Throat swelling, difficulty breathing, rapid weak pulse, drop in blood pressure, loss of consciousness.\n\n1. Call 112/911 immediately for severe reactions.\n2. If the person has an epinephrine auto-injector (EpiPen) — use it immediately on the outer thigh.\n3. Have the person lie down with legs elevated (unless breathing is difficult — then sit upright).\n4. Give a second EpiPen injection after 5–15 minutes if symptoms don't improve.\n5. Loosen tight clothing.\n6. If unconscious and not breathing, begin CPR.\n\n**For mild reactions (hives, itching, runny nose):**\n- Give antihistamine (diphenhydramine/cetirizine) if available and not contraindicated\n- Monitor closely for worsening\n- Avoid the allergen\n\n**⚠️ Warning:** Anaphylaxis can be fatal within minutes — never wait to see if it gets better.`,
+
+  'breathing': `**🚨 CALL 112 / 911 IMMEDIATELY for severe breathing difficulty.**\n\n**Breathing Difficulty First Aid:**\n\n1. Call 112/911 immediately for severe difficulty.\n2. Help the person sit upright or in a position they find easiest to breathe.\n3. Loosen any tight clothing around neck and chest.\n4. Keep them calm — anxiety worsens breathlessness.\n5. If they have prescribed inhalers (asthma), help them use it.\n6. Open windows for fresh air if indoors.\n7. If unconscious and not breathing normally — begin CPR.\n\n**For Asthma Attack:**\n- Help use reliever inhaler (usually blue) — one puff every 30–60 seconds up to 10 puffs\n- Call 112 if no improvement after 10 puffs or condition worsens\n\n**⚠️ Warning:** Do NOT give food, water, or medications unless prescribed for that condition.\n\nSeek medical care immediately for any breathing difficulty.`,
+
+  'head injury': `**🚨 CALL 112 / 911 IMMEDIATELY for severe head injuries.**\n\n**Head Injury First Aid:**\n\n1. Call 112/911 for any serious head injury.\n2. Keep the person still — do not move them if spinal injury is possible.\n3. If unconscious but breathing, maintain current position (do not move).\n4. Apply gentle pressure to any bleeding wound with a clean cloth.\n5. Monitor breathing, pulse, and level of consciousness.\n6. Do NOT remove any object embedded in the skull.\n7. Place the person in recovery position only if unconscious and no spinal injury suspected.\n\n**Seek immediate care if person has:**\n- Lost consciousness (even briefly)\n- Confusion, disorientation\n- Repeated vomiting\n- Seizures\n- Unequal pupils\n- Severe headache\n- Weakness in limbs\n- Clear fluid from nose or ears\n\n**⚠️ Warning:** Concussion symptoms can be delayed — monitor for 24–48 hours.`,
+
+  'eye injury': `**For chemical burns or objects embedded in eye — CALL 112 / 911 or go to ER immediately.**\n\n**Eye Injury First Aid:**\n\n**Chemical Splash:**\n1. Immediately flush the eye with clean water for 15–20 minutes continuously.\n2. Hold eye open during flushing.\n3. Remove contact lenses if worn.\n4. Seek emergency care immediately after flushing.\n\n**Foreign Object:**\n1. Do NOT rub the eye.\n2. Blink several times — tears may wash it out.\n3. Gently pull upper eyelid over lower eyelid.\n4. Flush with clean water.\n5. If still present — cover eye loosely and seek medical care.\n\n**Embedded Object:**\n1. Do NOT try to remove it.\n2. Cover both eyes loosely with a clean cloth.\n3. Call 112/911 or go to ER immediately.\n\n**⚠️ Warning:** Never rub an injured eye — it can cause further damage.`,
+
+  'drowning': `**🚨 CALL 112 / 911 IMMEDIATELY.**\n\n**Drowning First Aid:**\n\n1. Call 112/911 immediately.\n2. Only enter water to rescue if you are a trained swimmer — otherwise throw a rope, ring, or floating object.\n3. Once the person is safely out of water:\n4. Check for breathing — if not breathing, begin CPR immediately.\n5. Start CPR with 5 rescue breaths first, then 30 compressions : 2 breaths.\n6. Continue CPR until emergency services arrive.\n7. Do NOT do the Heimlich maneuver — focus on CPR.\n8. If breathing, place in recovery position on their side.\n9. Keep the person warm — remove wet clothing and cover with blanket.\n10. All drowning victims must be evaluated by medical professionals, even if they seem fine.\n\n**⚠️ Warning:** Secondary drowning can occur hours later — always seek medical evaluation.`,
+
+  'diabetic': `**🚨 CALL 112 / 911 if person is unconscious or not improving.**\n\n**Diabetic Emergency First Aid:**\n\n**Low Blood Sugar (Hypoglycemia) — most common emergency:**\n\n**Signs:** Shaking, sweating, confusion, pale, rapid heartbeat, hunger.\n\n1. If conscious and able to swallow:\n   - Give 15–20g of fast-acting sugar: 3–4 glucose tablets, OR 150ml fruit juice, OR 3–4 teaspoons of sugar\n2. Wait 15 minutes and recheck.\n3. If improved — give a small snack (bread, biscuit).\n4. If not improved after 15 minutes — repeat sugar and call 112/911.\n\n**If unconscious:**\n1. Do NOT give anything by mouth.\n2. Place in recovery position.\n3. Call 112/911 immediately.\n\n**High Blood Sugar (Hyperglycemia):**\n- Signs: Excessive thirst, frequent urination, confusion, fruity breath\n- Give water if conscious\n- Seek medical care — this needs insulin management\n\nSeek professional medical care for all diabetic emergencies.`,
+
+  'sprain': `**Sprain / Muscle Injury First Aid — Use the RICE method:**\n\n1. **R — Rest:** Stop activity immediately. Avoid putting weight on the injured area.\n2. **I — Ice:** Apply ice pack wrapped in a cloth for 15–20 minutes every 2–3 hours for the first 48–72 hours. Never apply ice directly to skin.\n3. **C — Compression:** Wrap the injury with an elastic bandage — firm but not too tight (should not cause numbness or turn blue).\n4. **E — Elevation:** Keep the injured area raised above heart level to reduce swelling.\n\n**Additional care:**\n5. Take over-the-counter pain relief (ibuprofen/paracetamol) as directed.\n6. Avoid heat, alcohol, and massage for the first 72 hours.\n7. Gradually resume gentle movement after 48–72 hours.\n\n**Seek medical care if:**\n- Unable to bear weight or move the joint\n- Severe swelling, bruising, or deformity (may be a fracture)\n- Pain is severe or not improving after 2–3 days\n- Numbness or tingling in the limb`
+};
+
+function getKBResponse(text) {
+  const t = text.toLowerCase();
+  if (t.includes('heart attack') || t.includes('heart attack') || t.includes('chest pain') || t.includes('cardiac')) return KB['heart attack'];
+  if (t.includes('stroke') || t.includes('face droop')) return KB['stroke'];
+  if (t.includes('chok')) return KB['choking'];
+  if (t.includes('bleed') || t.includes('blood') || t.includes('wound') || t.includes('cut')) return KB['bleeding'];
+  if (t.includes('seizure') || t.includes('convuls') || t.includes('epilep')) return KB['seizure'];
+  if (t.includes('burn')) return KB['burn'];
+  if (t.includes('fracture') || t.includes('broken bone') || t.includes('break')) return KB['fracture'];
+  if (t.includes('fever') || t.includes('temperature') || t.includes('hot')) return KB['fever'];
+  if (t.includes('faint') || t.includes('pass out') || t.includes('unconscious')) return KB['fainting'];
+  if (t.includes('snake') || t.includes('bite')) return KB['snake bite'];
+  if (t.includes('poison') || t.includes('overdose') || t.includes('swallow')) return KB['poisoning'];
+  if (t.includes('electric') || t.includes('shock')) return KB['electric shock'];
+  if (t.includes('nose') || t.includes('nosebleed')) return KB['nosebleed'];
+  if (t.includes('heat') || t.includes('sun') || t.includes('hot')) return KB['heat stroke'];
+  if (t.includes('allerg') || t.includes('anaphyl') || t.includes('epipen') || t.includes('hive')) return KB['allergic'];
+  if (t.includes('breath') || t.includes('asthma') || t.includes('inhaler')) return KB['breathing'];
+  if (t.includes('head') || t.includes('concuss')) return KB['head injury'];
+  if (t.includes('eye')) return KB['eye injury'];
+  if (t.includes('drown') || t.includes('water')) return KB['drowning'];
+  if (t.includes('diabet') || t.includes('sugar') || t.includes('insulin') || t.includes('glucose')) return KB['diabetic'];
+  if (t.includes('sprain') || t.includes('muscle') || t.includes('twist') || t.includes('ankle') || t.includes('knee')) return KB['sprain'];
+  return null;
+}
+
+// ── MAIN SEND ───────────────────────────────────────────
+async function sendMessage() {
+  const el = document.getElementById('userInput');
+  const text = el.value.trim();
+  if (!text || isBusy) return;
+  el.value = ''; autoResize(el); el.focus();
+
+  const emerg = isEmerg(text);
+  addMsg(text, 'user');
+  isBusy = true;
+  document.getElementById('sendBtn').disabled = true;
+  showTyping();
+
+  // Simulate a short delay for realism
+  await new Promise(r => setTimeout(r, 700));
+  hideTyping();
+
+  const kbAnswer = getKBResponse(text);
+  if (kbAnswer) {
+    const aiEmerg = emerg || kbAnswer.includes('CALL 112') || kbAnswer.includes('CALL 911');
+    addMsg(kbAnswer, 'ai', aiEmerg);
+  } else {
+    // Generic helpful response for unrecognized queries
+    const generic = '**MediAssist First Aid Guide**\n\nI can provide first aid guidance for these emergencies:\n\n- Heart Attack\n- Stroke\n- Choking\n- Severe Bleeding\n- Seizure\n- Burns\n- Fractures\n- High Fever\n- Fainting\n- Snake Bite\n- Poisoning / Overdose\n- Electric Shock\n- Nosebleed\n- Heat Stroke\n- Allergic Reaction\n- Breathing Difficulty\n- Head Injury\n- Eye Injury\n- Drowning\n- Diabetic Emergency\n- Sprains\n\nPlease describe your emergency or tap one of the quick buttons below.\n\n**⚠️ Warning:** For any life-threatening emergency, always call **112 / 911 first**.';
+    addMsg(generic, 'ai', false);
+  }
+
+  isBusy = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+function sendQ(t) { document.getElementById('userInput').value = t; sendMessage(); }
+function onKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+function newChat() { chatHistory = []; sessionId = Date.now(); document.getElementById('msgsWrap').innerHTML = ''; showWelcome(); }
+
+// ── VOICE ──────────────────────────────────────────────
+function toggleVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Voice input requires Google Chrome or Edge.'); return; }
+  const btn = document.getElementById('micBtn'), hint = document.getElementById('voiceHint');
+  if (isRecording) { recognition?.stop(); return; }
+  recognition = new SR(); recognition.lang = 'en-US'; recognition.continuous = false; recognition.interimResults = false;
+  recognition.onresult = e => {
+    const t = e.results[0][0].transcript;
+    const i = document.getElementById('userInput'); i.value = t; autoResize(i);
+    hint.textContent = `✅ "${t.slice(0, 45)}${t.length > 45 ? '...' : ''}"`;
+    setTimeout(() => { hint.textContent = '🎙️ Tap mic for voice input'; }, 3500);
+  };
+  recognition.onend = () => { isRecording = false; btn.classList.remove('rec'); btn.textContent = '🎙️'; };
+  recognition.onerror = e => {
+    isRecording = false; btn.classList.remove('rec'); btn.textContent = '🎙️';
+    hint.textContent = `❌ ${e.error}`; setTimeout(() => { hint.textContent = '🎙️ Tap mic for voice input'; }, 3000);
+  };
+  recognition.start(); isRecording = true; btn.classList.add('rec'); btn.textContent = '⏹️'; hint.textContent = '🔴 Listening... speak now';
+}
+
+// ── HISTORY ────────────────────────────────────────────
+function saveSession(query, emerg) {
+  savedChats.unshift({ sessionId, query: query.slice(0, 90), time: new Date().toLocaleString(), emergency: emerg, messages: [...chatHistory] });
+  if (savedChats.length > 25) savedChats = savedChats.slice(0, 25);
+  try { localStorage.setItem('medi_v5', JSON.stringify(savedChats)); } catch(e) {}
+}
+function updateSession() {
+  const i = savedChats.findIndex(c => c.sessionId === sessionId);
+  if (i >= 0) { savedChats[i].messages = [...chatHistory]; try { localStorage.setItem('medi_v5', JSON.stringify(savedChats)); } catch(e) {} }
+}
+function renderHistList() {
+  const list = document.getElementById('histList');
+  if (!savedChats.length) { list.innerHTML = '<div class="no-hist">No history yet.<br>Start a conversation!</div>'; return; }
+  list.innerHTML = '';
+  savedChats.forEach((c, i) => {
+    const item = document.createElement('div'); item.className = 'hist-item';
+    item.innerHTML = `<div class="hist-q">${c.emergency ? '🚨 ' : ''}${esc(c.query)}</div><div class="hist-meta"><span class="hist-tag ${c.emergency ? 'tag-emerg' : 'tag-gen'}">${c.emergency ? 'Emergency' : 'General'}</span>${c.time}</div>`;
+    item.onclick = () => { loadHistory(i); toggleHist(); };
+    list.appendChild(item);
+  });
+}
+function loadHistory(i) {
+  const item = savedChats[i]; if (!item) return;
+  chatHistory = []; document.getElementById('msgsWrap').innerHTML = '';
+  chatHistory = [...(item.messages || [])];
+  chatHistory.forEach(m => addMsg(m.content, m.role === 'assistant' ? 'ai' : 'user', false, false));
+  setTimeout(() => { const w = document.getElementById('msgsWrap'); w.scrollTop = w.scrollHeight; }, 100);
+}
+function clearAllHistory() {
+  if (!confirm('Clear all history?')) return;
+  savedChats = []; try { localStorage.removeItem('medi_v5'); } catch(e) {}
+  renderHistList();
+}
+function toggleHist() {
+  const p = document.getElementById('histPanel'), o = document.getElementById('histOverlay');
+  if (p.classList.contains('open')) { closeHistPanel(); } else { renderHistList(); p.classList.add('open'); o.classList.add('open'); }
+}
+function closeHistPanel() { document.getElementById('histPanel').classList.remove('open'); document.getElementById('histOverlay').classList.remove('open'); }
+</script>
+</body>
+</html>
